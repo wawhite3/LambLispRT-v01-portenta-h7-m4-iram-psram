@@ -1,0 +1,56 @@
+{
+  "build": {
+    "arduino": {
+      "ldscript": "linker_script.ld",
+      "flash_layout": "50_50"
+    },
+    "extra_flags": "-DSTM32H7 -DARDUINO_PORTENTA_H7_M4",
+    "core": "arduino",
+    "cpu": "cortex-m4",
+    "f_cpu": "200000000L",
+    "mcu": "stm32h747xih6",
+    "variant": "PORTENTA_H7_M4",
+    "product_line": "STM32H747xx",
+    "hwids": [
+      [
+        "0x2341",
+        "0x035b"
+      ]
+    ],
+    "zephyr": {
+      "variant": "arduino_portenta_h7/stm32h747xx/m4",
+      "cmake_extra_args": "-DEXTRA_DTC_OVERLAY_FILE=sdram.overlay -DEXTRA_CONF_FILE=sdram.conf"
+    }
+  },
+  "connectivity": [
+    "bluetooth",
+    "wifi"
+  ],
+  "debug": {
+    "jlink_device": "STM32H747XI_M4",
+    "openocd_target": "stm32h7x_dual_bank"
+  },
+  "frameworks": [
+    "arduino",
+    "zephyr"
+  ],
+  "name": "Arduino Portenta H7 (M4 core), Zephyr, LambLisp, 8 MB SDRAM",
+  "upload": {
+    "maximum_ram_size": 524288,
+    "maximum_size": 917504,
+    "protocol": "dfu",
+    "protocols": [
+      "cmsis-dap",
+      "dfu",
+      "jlink",
+      "stlink",
+      "mbed"
+    ],
+    "require_upload_port": true,
+    "use_1200bps_touch": true,
+    "wait_for_upload_port": true,
+    "offset_address": "0x08120000"
+  },
+  "url": "https://www.arduino.cc/pro/hardware/product/portenta-h7",
+  "vendor": "Arduino"
+}

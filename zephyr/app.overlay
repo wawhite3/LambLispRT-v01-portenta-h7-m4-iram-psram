@@ -1,0 +1,27 @@
+/* Copyright 2026 by Frobenius Norm LLC 2026-12-10
+ * LambLisp on the Portenta H7 M7.
+ * - littlefs on the QSPI "storage" partition (7 MB at 0x700000), mounted at /lfs.
+ * - the application slot widened from 384 KB to 1.75 MB: the Arduino bootloader keeps 0-256 KB,
+ *   slot1 (the MCUboot upgrade slot) is dropped.  The M4 image needs flash bank 2 back, so
+ *   the dual-core target sets its own slot.
+ */
+/delete-node/ &slot1_partition;
+&slot0_partition {
+	reg = <0x00040000 0x001c0000>;
+};
+/ {
+	fstab {
+		compatible = "zephyr,fstab";
+		lfs1: lfs1 {
+			compatible = "zephyr,fstab,littlefs";
+			mount-point = "/lfs";
+			partition = <&storage_partition>;
+			automount;
+			read-size = <16>;
+			prog-size = <16>;
+			cache-size = <256>;
+			lookahead-size = <32>;
+			block-cycles = <512>;
+		};
+	};
+};

@@ -1,0 +1,12 @@
+/* Copyright 2026 by Frobenius Norm LLC 2026-12-13
+ * portenta-h7-iram-psram only (selected by the board JSON portenta-h7-m7-sdram-ll.json).
+ * The FMC bank swap puts SDRAM bank 1 at 0x60000000.  With the MPU off (prj.conf), the ARMv7-M
+ * default map makes that range Normal, cacheable, executable memory; at 0xC0000000 it would be
+ * Device, execute-never, and an unaligned access would fault.
+ */
+&fmc {
+	st,mem-swap = "sdram-sram";
+};
+&sdram1 {
+	reg = <0x60000000 DT_SIZE_M(8)>;
+};
