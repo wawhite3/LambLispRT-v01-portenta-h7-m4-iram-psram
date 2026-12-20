@@ -1,0 +1,73 @@
+/* Copyright 2026 by Frobenius Norm LLC 2026-12-14
+ * LambLisp on the Portenta H7's M4 core (replaces app.overlay for this board).
+ * - Zephyr's RAM is the low 448 KB of AXI SRAM; D2 SRAM1+2 and the top 64 KB of AXI SRAM are cells.
+ * - the USB port moves here from the M7; the M7 companion owns none.
+ * - littlefs on the QSPI "storage" partition at /lfs, as on the M7.
+ */
+#include <zephyr/dt-bindings/memory-attr/memory-attr-arm.h>
+
+/ {
+	chosen {
+		zephyr,sram = &sram0;
+	};
+	/* the top 64 KB of AXI SRAM is a cell region (one expansion block), standing in for the M7's DTCM */
+	ll_axi_cells: memory@24070000 {
+		compatible = "zephyr,memory-region", "mmio-sram";
+		reg = <0x24070000 DT_SIZE_K(64)>;
+		zephyr,memory-region = "LL_AXI_CELLS";
+	};
+	/* the M7 board file's SDRAM node; zephyr/sdram.overlay remaps it on -iram-psram */
+	sdram1: sdram@c0000000 {
+		compatible = "zephyr,memory-region", "mmio-sram";
+		device_type = "memory";
+		reg = <0xc0000000 DT_SIZE_M(8)>;
+		zephyr,memory-region = "SDRAM1";
+		zephyr,memory-attr = <DT_MEM_ARM(ATTR_MPU_RAM)>;
+	};
+	fstab {
+		compatible = "zephyr,fstab";
+		lfs1: lfs1 {
+			compatible = "zephyr,fstab,littlefs";
+			mount-point = "/lfs";
+			partition = <&storage_partition>;
+			automount;
+			read-size = <16>;
+			prog-size = <16>;
+			cache-size = <256>;
+			lookahead-size = <32>;
+			block-cycles = <512>;
+		};
+	};
+};
+
+&sram0 {
+	reg = <0x24000000 DT_SIZE_K(448)>;
+};
+
+&usbotg_fs {
+	status = "disabled";
+};
+
+zephyr_udc0: &usbotg_hs {
+	status = "okay";
+	pinctrl-0 = <&usb_otg_hs_ulpi_d0_pa3
+		     &usb_otg_hs_ulpi_ck_pa5
+		     &usb_otg_hs_ulpi_d1_pb0
+		     &usb_otg_hs_ulpi_d2_pb1
+		     &usb_otg_hs_ulpi_d7_pb5
+		     &usb_otg_hs_ulpi_d3_pb10
+		     &usb_otg_hs_ulpi_d4_pb11
+		     &usb_otg_hs_ulpi_d5_pb12
+		     &usb_otg_hs_ulpi_d6_pb13
+		     &usb_otg_hs_ulpi_stp_pc0
+		     &usb_otg_hs_ulpi_nxt_ph4
+		     &usb_otg_hs_ulpi_dir_pi11>;
+	pinctrl-names = "default";
+	phys = <&otghs_ulpi_phy>;
+	maximum-speed = "high-speed";
+	clocks = <&rcc STM32_CLOCK_BUS_AHB1 0x6000000>,
+		 <&rcc STM32_SRC_HSI48 USB_SEL(3)>;
+	num-bidir-endpoints = <4>;
+};
+
+#include <../boards/common/usb/cdc_acm_serial.dtsi>

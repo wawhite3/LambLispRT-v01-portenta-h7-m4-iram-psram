@@ -1,0 +1,35 @@
+/* Copyright 2026 by Frobenius Norm LLC 2026-12-14
+ * the M7 companion.  Its RAM is the M7's private DTCM, so AXI and D2 SRAM stay whole
+ * for the M4.  No console; the CDC port is enabled only to report an M4 that never came up.  Its slot holds the filesystem seed, so it is widened to the
+ * rest of bank 1; the M4 image is bank 2.
+ */
+/ {
+	chosen {
+		zephyr,sram = &dtcm;
+		/delete-property/ zephyr,console;
+		/delete-property/ zephyr,shell-uart;
+		/delete-property/ zephyr,uart-mcumgr;
+		/delete-property/ zephyr,bt-mon-uart;
+		/delete-property/ zephyr,bt-c2h-uart;
+	};
+	fstab {
+		compatible = "zephyr,fstab";
+		lfs1: lfs1 {
+			compatible = "zephyr,fstab,littlefs";
+			mount-point = "/lfs";
+			partition = <&storage_partition>;
+			automount;
+			read-size = <16>;
+			prog-size = <16>;
+			cache-size = <256>;
+			lookahead-size = <32>;
+			block-cycles = <512>;
+		};
+	};
+};
+
+/delete-node/ &slot1_partition;
+
+&slot0_partition {
+	reg = <0x00040000 0x000c0000>;
+};
